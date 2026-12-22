@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.2
+
+- Support omniauth-oauth2 1.8 and later.
+- Add `base64` as a dependency: Ruby no longer ships it as a default gem since 3.4.
+- Test on Ruby 2.6, 2.7 and 4.0.
+
 ## [v1.5.1](https://github.com/ccrockett/omniauth-keycloak/tree/v1.5.1) (2023-03-01)
 
 [Full Changelog](https://github.com/ccrockett/omniauth-keycloak/compare/v1.5.0...v1.5.1)
