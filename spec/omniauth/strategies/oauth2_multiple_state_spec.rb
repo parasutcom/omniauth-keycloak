@@ -110,8 +110,18 @@ RSpec.describe OmniAuth::Strategies::OAuth2MultipleState do
     it 'redirects to the authorize URL' do
       allow(SecureRandom).to receive(:hex).and_return('state6')
       allow(subject).to receive(:callback_url).and_return('https://example.com/callback')
-      encoded_url = CGI.escape('https://example.com/callback')
-      expect(subject).to receive(:redirect).with("https://example.com/oauth/authorize?client_id=client_id&redirect_uri=#{encoded_url}&response_type=code&state=state6")
+      expect(subject).to receive(:redirect) do |url|
+        uri = URI(url)
+        expect(uri.to_s).to start_with('https://example.com/oauth/authorize?')
+        expect(URI.decode_www_form(uri.query).to_h).to match(
+          'client_id' => 'client_id',
+          'redirect_uri' => 'https://example.com/callback',
+          'response_type' => 'code',
+          'state' => 'state6',
+          'code_challenge' => /\A[\w-]{43}\z/,
+          'code_challenge_method' => 'S256'
+        )
+      end
       subject.request_phase
     end
   end
@@ -138,10 +148,7 @@ RSpec.describe OmniAuth::Strategies::OAuth2MultipleState do
     
         expect(subject).to receive(:fail!).with(
           :csrf_detected,
-          hash_including(
-            error: "csrf_detected",
-            error_description: "CSRF detected"
-          )
+          an_instance_of(described_class::CallbackError).and(having_attributes(error: :csrf_detected))
         )
     
         subject.callback_phase
